@@ -20,7 +20,7 @@ class OrderIn(BaseModel):
     product_id: int
     quantity: int = Field(gt=0)
 
-
+    
 @app.get("/health")
 def health():
     return {"status": "ok"}
