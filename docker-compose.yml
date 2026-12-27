@@ -1,0 +1,19 @@
+services:
+  redis:
+    image: redis:7
+
+  api:
+    build: ./app/api
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  worker:
+    build: ./app/worker
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
