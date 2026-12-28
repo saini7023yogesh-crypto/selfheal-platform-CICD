@@ -1,0 +1,32 @@
+apiversion : v1
+kind: deployment
+metadata:
+  name: redis 
+  namespace: shop
+  spec:
+  replicas: 1
+  selector:           
+  matchLabels:
+    app: redis  
+    template:
+      metadata:
+        labels:
+          app: redis
+      spec:
+        containers:
+        - name: redis
+          image: redis:7
+          ports:
+          - containerPort: 6379
+---
+apiversion : v1
+kind: service 
+metadata:
+  name: redis
+  namespace: shop
+  spec:
+    selector:
+      app: redis
+    ports:
+        port: 6379
+        targetPort: 6379          
