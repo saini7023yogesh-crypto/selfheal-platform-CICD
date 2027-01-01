@@ -15,12 +15,14 @@ spec:
     spec:
       containers:
         - name: api
-          image: api:v1
+          image: api:v2
           ports:
             - containerPort: 8000
           env:
             - name: REDIS_HOST
               value: redis
+            - name: REDIS_PORT
+              value: "6379"
           readinessProbe:
             httpGet:
               path: /health
