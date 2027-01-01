@@ -1,8 +1,25 @@
+import pytest
 from fastapi.testclient import TestClient
 
+import main
 from main import app
 
 client = TestClient(app)
+
+
+class FakeRedis:
+    def __init__(self):
+        self.queue = []
+
+    def lpush(self, key, value):
+        self.queue.append((key, value))
+
+
+@pytest.fixture(autouse=True)
+def fake_redis(monkeypatch):
+    fake = FakeRedis()
+    monkeypatch.setattr(main, "r", fake)
+    return fake
 
 
 def test_health():
@@ -31,3 +48,9 @@ def test_order_product_not_found():
 def test_order_bad_quantity():
     r = client.post("/orders", json={"product_id": 1, "quantity": 0})
     assert r.status_code == 422
+
+def test_order_goes_to_queue(fake_redis):
+    r = client.post("/orders", json={"product_id": 1, "quantity": 2})
+    assert r.json()["status"] == "queued"
+    assert len(fake_redis.queue) == 1
+    assert fake_redis.queue[0][0] == "orders"    
